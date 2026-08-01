@@ -1,0 +1,368 @@
+[
+  {
+    "example_id": 1,
+    "note": "Nhà Quốc hội Việt Nam",
+    "chunks_original": [
+      "**[SOURCE]** news : The office of the National Assembly announced that the National Assembly Building at 1 Doc Lap Street will open its doors to people visiting the Ba Dinh Square area.\nOpening hours are from August 28 to September 2.",
+      "**[SOURCE]** hnou : The **National Assembly Building of Vietnam** (Vietnamese: *Tòa nhà Quốc hội Việt Nam*), also known as the **New Ba Đình Hall**, is a public building located on Ba Đình Square across from the Ho Chi Minh Mausoleum in Hanoi, Vietnam.",
+      "**[SOURCE]** mia : Nhà Quốc hội Việt Nam tọa lạc tại số 1 đường Độc Lập, phường Điện Biên, quận Ba Đình, Hà Nội.\nNằm ngay giữa trung tâm chính trị của cả nước, công trình này gắn liền với những sự kiện lịch sử quan trọng nhất của dân tộc.",
+      "**[SOURCE]** youtube :  hiện  đại,  xây  dựng  trong  5  năm  và  đưa\n{ts:21} \n vào  sử  dụng  cuối  năm  2014."
+    ],
+    "expected": [
+      {
+        "ward": "phường Điện Biên",
+        "value": "phường Điện Biên, quận Ba Đình, Hà Nội",
+        "status": "ok",
+        "district": "quận Ba Đình",
+        "province": "Hà Nội",
+        "chunk_index": 2,
+        "start_position": 73,
+        "end_position": 111
+      }
+    ]
+  },
+  {
+    "example_id": 2,
+    "note": "Đền Ngọc Sơn - Hồ Hoàn Kiếm",
+    "chunks_original": [
+      "**[SOURCE]** vnexpress : Ngoc Son Temple sits on Jade Island in the middle of Hoan Kiem Lake and is reached by the red-painted The Huc Bridge.",
+      "**[SOURCE]** hanoitourism : Đền Ngọc Sơn nằm trên đảo Ngọc giữa hồ Hoàn Kiếm, thuộc phường Hàng Trống, quận Hoàn Kiếm, Hà Nội.\nGiá vé tham quan là 50.000 đồng/người với khách trong nước.",
+      "**[SOURCE]** blog : Từ đền Ngọc Sơn đi bộ khoảng 10 phút là tới Nhà hát Lớn Hà Nội ở phường Tràng Tiền, quận Hoàn Kiếm, Hà Nội."
+    ],
+    "expected": [
+      {
+        "ward": "phường Hàng Trống",
+        "value": "phường Hàng Trống, quận Hoàn Kiếm, Hà Nội",
+        "status": "ok",
+        "district": "quận Hoàn Kiếm",
+        "province": "Hà Nội",
+        "chunk_index": 1,
+        "start_position": 84,
+        "end_position": 125
+      },
+      {
+        "ward": "phường Tràng Tiền",
+        "value": "phường Tràng Tiền, quận Hoàn Kiếm, Hà Nội",
+        "status": "ok",
+        "district": "quận Hoàn Kiếm",
+        "province": "Hà Nội",
+        "chunk_index": 2,
+        "start_position": 85,
+        "end_position": 126
+      }
+    ]
+  },
+  {
+    "example_id": 3,
+    "note": "Văn Miếu - Quốc Tử Giám",
+    "chunks_original": [
+      "**[SOURCE]** wiki : The Temple of Literature is a temple of Confucius in Hanoi, northern Vietnam, and hosts the Imperial Academy, Vietnam's first national university.",
+      "**[SOURCE]** dulich : Văn Miếu - Quốc Tử Giám có địa chỉ tại số 58 phố Quốc Tử Giám, phường Văn Miếu, quận Đống Đa, Hà Nội.\nDi tích mở cửa từ 8h00 đến 17h00 tất cả các ngày trong tuần."
+    ],
+    "expected": [
+      {
+        "ward": "phường Văn Miếu",
+        "value": "phường Văn Miếu, quận Đống Đa, Hà Nội",
+        "status": "ok",
+        "district": "quận Đống Đa",
+        "province": "Hà Nội",
+        "chunk_index": 1,
+        "start_position": 85,
+        "end_position": 122
+      }
+    ]
+  },
+  {
+    "example_id": 4,
+    "note": "Chợ Bến Thành",
+    "chunks_original": [
+      "**[SOURCE]** cnn : Ben Thanh Market is one of the earliest surviving structures in Saigon and an important symbol of Ho Chi Minh City.",
+      "**[SOURCE]** vnn : Chợ Bến Thành nằm tại số 1 đường Lê Lợi, phường Bến Thành, Quận 1, Thành phố Hồ Chí Minh, mở cửa từ 6h đến 18h hằng ngày.",
+      "**[SOURCE]** reddit : Ngay cạnh chợ là ga metro Bến Thành thuộc tuyến metro số 1 Bến Thành - Suối Tiên."
+    ],
+    "expected": [
+      {
+        "ward": "phường Bến Thành",
+        "value": "phường Bến Thành, Quận 1, Thành phố Hồ Chí Minh",
+        "status": "ok",
+        "district": "Quận 1",
+        "province": "Thành phố Hồ Chí Minh",
+        "chunk_index": 1,
+        "start_position": 60,
+        "end_position": 107
+      }
+    ]
+  },
+  {
+    "example_id": 5,
+    "note": "Dinh Độc Lập",
+    "chunks_original": [
+      "**[SOURCE]** britannica : The Independence Palace, also known as Reunification Palace, was the home and workplace of the President of South Vietnam.",
+      "**[SOURCE]** ditich : Dinh Độc Lập có địa chỉ số 135 Nam Kỳ Khởi Nghĩa, phường Bến Nghé, Quận 1, TP.HCM.\nVé tham quan người lớn 65.000 đồng.",
+      "**[SOURCE]** tripadvisor : Cách Dinh Độc Lập khoảng 600m là Nhà thờ Đức Bà Sài Gòn, cũng thuộc phường Bến Nghé, Quận 1."
+    ],
+    "expected": [
+      {
+        "ward": "phường Bến Nghé",
+        "value": "phường Bến Nghé, Quận 1, TP.HCM",
+        "status": "ok",
+        "district": "Quận 1",
+        "province": "TP.HCM",
+        "chunk_index": 1,
+        "start_position": 72,
+        "end_position": 103
+      },
+      {
+        "ward": "phường Bến Nghé",
+        "value": "phường Bến Nghé, Quận 1",
+        "status": "ok",
+        "district": "Quận 1",
+        "province": null,
+        "chunk_index": 2,
+        "start_position": 95,
+        "end_position": 118
+      }
+    ]
+  },
+  {
+    "example_id": 6,
+    "note": "Landmark 81",
+    "chunks_original": [
+      "**[SOURCE]** skyscraper : Landmark 81 is a super-tall skyscraper in Ho Chi Minh City, Vietnam. It is the tallest building in Vietnam at 461.2 m.",
+      "**[SOURCE]** landmark : Tòa nhà Landmark 81 thuộc khu Central Park, số 720A Điện Biên Phủ, phường 22, quận Bình Thạnh, Thành phố Hồ Chí Minh."
+    ],
+    "expected": [
+      {
+        "ward": "phường 22",
+        "value": "phường 22, quận Bình Thạnh, Thành phố Hồ Chí Minh",
+        "status": "ok",
+        "district": "quận Bình Thạnh",
+        "province": "Thành phố Hồ Chí Minh",
+        "chunk_index": 1,
+        "start_position": 91,
+        "end_position": 140
+      }
+    ]
+  },
+  {
+    "example_id": 7,
+    "note": "Bảo tàng Đà Nẵng",
+    "chunks_original": [
+      "**[SOURCE]** danang : Da Nang Museum moved to its new site at 42-44 Bach Dang Street in 2024, in a restored French colonial building.",
+      "**[SOURCE]** baodanang : Bảo tàng Đà Nẵng hiện đặt tại số 24 Trần Phú, phường Thạch Thang, quận Hải Châu, Đà Nẵng.\nBảo tàng mở cửa từ 8h00 đến 17h00."
+    ],
+    "expected": [
+      {
+        "ward": "phường Thạch Thang",
+        "value": "phường Thạch Thang, quận Hải Châu, Đà Nẵng",
+        "status": "ok",
+        "district": "quận Hải Châu",
+        "province": "Đà Nẵng",
+        "chunk_index": 1,
+        "start_position": 71,
+        "end_position": 113
+      }
+    ]
+  },
+  {
+    "example_id": 8,
+    "note": "Bà Nà Hills",
+    "chunks_original": [
+      "**[SOURCE]** sunworld : Sun World Ba Na Hills is a resort and theme park located in the Truong Son Mountains west of Da Nang, famous for the Golden Bridge.",
+      "**[SOURCE]** ivivu : Khu du lịch Bà Nà Hills nằm ở xã Hòa Phú, huyện Hòa Vang, Đà Nẵng, cách trung tâm thành phố khoảng 25km.",
+      "**[SOURCE]** youtube :  cáp  treo  Bà  Nà  giữ  4  kỷ  lục  thế  giới\n{ts:48} \n do  tổ  chức  Guinness  công  nhận."
+    ],
+    "expected": [
+      {
+        "ward": "xã Hòa Phú",
+        "value": "xã Hòa Phú, huyện Hòa Vang, Đà Nẵng",
+        "status": "ok",
+        "district": "huyện Hòa Vang",
+        "province": "Đà Nẵng",
+        "chunk_index": 1,
+        "start_position": 51,
+        "end_position": 86
+      }
+    ]
+  },
+  {
+    "example_id": 9,
+    "note": "Chùa Cầu Hội An",
+    "chunks_original": [
+      "**[SOURCE]** unesco : The Japanese Covered Bridge is the iconic landmark of Hoi An Ancient Town, a UNESCO World Heritage site.",
+      "**[SOURCE]** hoianheritage : Chùa Cầu nằm trên đường Nguyễn Thị Minh Khai, phường Minh An, thành phố Hội An, tỉnh Quảng Nam.\nCông trình được người Nhật xây dựng vào thế kỷ 17."
+    ],
+    "expected": [
+      {
+        "ward": "phường Minh An",
+        "value": "phường Minh An, thành phố Hội An, tỉnh Quảng Nam",
+        "status": "ok",
+        "district": "thành phố Hội An",
+        "province": "tỉnh Quảng Nam",
+        "chunk_index": 1,
+        "start_position": 75,
+        "end_position": 123
+      }
+    ]
+  },
+  {
+    "example_id": 12,
+    "note": "Sân bay Tân Sơn Nhất",
+    "chunks_original": [
+      "**[SOURCE]** skytrax : Tan Son Nhat International Airport (SGN) is Vietnam's busiest airport, serving over 40 million passengers a year.",
+      "**[SOURCE]** tuoitre : Sân bay Tân Sơn Nhất thuộc phường 2, quận Tân Bình, Thành phố Hồ Chí Minh, cách trung tâm Quận 1 khoảng 8km."
+    ],
+    "expected": [
+      {
+        "ward": "phường 2",
+        "value": "phường 2, quận Tân Bình, Thành phố Hồ Chí Minh",
+        "status": "ok",
+        "district": "quận Tân Bình",
+        "province": "Thành phố Hồ Chí Minh",
+        "chunk_index": 1,
+        "start_position": 50,
+        "end_position": 96
+      }
+    ]
+  },
+  {
+    "example_id": 13,
+    "note": "Bãi Cháy - Vịnh Hạ Long",
+    "chunks_original": [
+      "**[SOURCE]** unesco : Ha Long Bay features thousands of limestone karsts and isles in various shapes and sizes, inscribed as World Heritage in 1994.",
+      "**[SOURCE]** halongtourism : Bến tàu du lịch quốc tế Hạ Long nằm ở phường Bãi Cháy, thành phố Hạ Long, tỉnh Quảng Ninh.\nGiá vé tham quan vịnh tuyến 1 là 290.000 đồng."
+    ],
+    "expected": [
+      {
+        "ward": "phường Bãi Cháy",
+        "value": "phường Bãi Cháy, thành phố Hạ Long, tỉnh Quảng Ninh",
+        "status": "ok",
+        "district": "thành phố Hạ Long",
+        "province": "tỉnh Quảng Ninh",
+        "chunk_index": 1,
+        "start_position": 67,
+        "end_position": 118
+      }
+    ]
+  },
+  {
+    "example_id": 14,
+    "note": "Nhà thờ đá Sa Pa",
+    "chunks_original": [
+      "**[SOURCE]** lonelyplanet : The stone church in the centre of Sa Pa town was built by the French in 1895 and remains the town's most recognisable landmark.",
+      "**[SOURCE]** sapa : Nhà thờ đá Sa Pa nằm ngay trung tâm phường Sa Pa, thị xã Sa Pa, tỉnh Lào Cai.\nĐây là điểm hẹn quen thuộc của khách du lịch mỗi tối cuối tuần."
+    ],
+    "expected": [
+      {
+        "ward": "phường Sa Pa",
+        "value": "phường Sa Pa, thị xã Sa Pa, tỉnh Lào Cai",
+        "status": "ok",
+        "district": "thị xã Sa Pa",
+        "province": "tỉnh Lào Cai",
+        "chunk_index": 1,
+        "start_position": 56,
+        "end_position": 96
+      }
+    ]
+  },
+  {
+    "example_id": 15,
+    "note": "Chợ Đà Lạt",
+    "chunks_original": [
+      "**[SOURCE]** dalat : Da Lat Market is the commercial heart of the city, especially lively after dark when the night market spills onto Nguyen Thi Minh Khai Street.",
+      "**[SOURCE]** ivivu : Chợ Đà Lạt nằm tại phường 1, thành phố Đà Lạt, tỉnh Lâm Đồng, cách Hồ Xuân Hương khoảng 300m."
+    ],
+    "expected": [
+      {
+        "ward": "phường 1",
+        "value": "phường 1, thành phố Đà Lạt, tỉnh Lâm Đồng",
+        "status": "ok",
+        "district": "thành phố Đà Lạt",
+        "province": "tỉnh Lâm Đồng",
+        "chunk_index": 1,
+        "start_position": 40,
+        "end_position": 81
+      }
+    ]
+  },
+  {
+    "example_id": 16,
+    "note": "Bến Ninh Kiều",
+    "chunks_original": [
+      "**[SOURCE]** mekongdelta : Ninh Kieu Wharf on the Hau River is the best-known public space in Can Tho, linked to Cai Khe by a pedestrian bridge.",
+      "**[SOURCE]** canthotourism : Bến Ninh Kiều thuộc phường Tân An, quận Ninh Kiều, thành phố Cần Thơ.\nTừ đây có thuyền đi chợ nổi Cái Răng lúc 5h sáng."
+    ],
+    "expected": [
+      {
+        "ward": "phường Tân An",
+        "value": "phường Tân An, quận Ninh Kiều, thành phố Cần Thơ",
+        "status": "ok",
+        "district": "quận Ninh Kiều",
+        "province": "thành phố Cần Thơ",
+        "chunk_index": 1,
+        "start_position": 49,
+        "end_position": 97
+      }
+    ]
+  },
+  {
+    "example_id": 17,
+    "note": "Núi Bà Đen",
+    "chunks_original": [
+      "**[SOURCE]** sunworld : Ba Den Mountain, at 986 m, is the highest peak in southern Vietnam and is served by a cable car system.",
+      "**[SOURCE]** tayninh : Khu du lịch núi Bà Đen thuộc phường Ninh Sơn, thành phố Tây Ninh, tỉnh Tây Ninh, cách TP.HCM khoảng 100km."
+    ],
+    "expected": [
+      {
+        "ward": "phường Ninh Sơn",
+        "value": "phường Ninh Sơn, thành phố Tây Ninh, tỉnh Tây Ninh",
+        "status": "ok",
+        "district": "thành phố Tây Ninh",
+        "province": "tỉnh Tây Ninh",
+        "chunk_index": 1,
+        "start_position": 52,
+        "end_position": 102
+      }
+    ]
+  },
+  {
+    "example_id": 18,
+    "note": "Chỉ có tỉnh (partial)",
+    "chunks_original": [
+      "**[SOURCE]** reuters : Heavy rain caused flooding across central Vietnam this week, with the worst damage reported in Nghe An province.",
+      "**[SOURCE]** vnexpress : Mưa lớn kéo dài khiến nhiều tuyến đường tại Nghệ An bị ngập sâu, giao thông ùn tắc nhiều giờ."
+    ],
+    "expected": [
+      {
+        "ward": null,
+        "value": "Nghệ An",
+        "status": "partial",
+        "district": null,
+        "province": "Nghệ An",
+        "chunk_index": 1,
+        "start_position": 69,
+        "end_position": 76
+      }
+    ]
+  },
+  {
+    "example_id": 19,
+    "note": "Tên phường trùng nhiều tỉnh (ambiguous)",
+    "chunks_original": [
+      "**[SOURCE]** blog : Quán cà phê nằm ở phường 1, gần chợ trung tâm, mở cửa từ 6h sáng.",
+      "**[SOURCE]** youtube :  quán  này  đông  nhất  vào  buổi  tối\n{ts:12} \n nên  bạn  nên  đi  sớm."
+    ],
+    "expected": [
+      {
+        "ward": "phường 1",
+        "value": "phường 1",
+        "status": "ambiguous",
+        "district": null,
+        "province": null,
+        "chunk_index": 0,
+        "start_position": 38,
+        "end_position": 46
+      }
+    ]
+  }
+]

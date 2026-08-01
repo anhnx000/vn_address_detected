@@ -1,0 +1,129 @@
+[
+  {
+    "id": "F01",
+    "note": "Không dấu hoàn toàn",
+    "text": "Trụ sở tại so 1 duong Doc Lap, phuong Dien Bien, quan Ba Dinh, Ha Noi.",
+    "want_value": "phuong Dien Bien, quan Ba Dinh, Ha Noi",
+    "why": "Regex tiền tố chỉ nhận 'phường/quận' có dấu. Bản không dấu chỉ còn bắt được tên tỉnh qua gazetteer."
+  },
+  {
+    "id": "F02",
+    "note": "Viết thường toàn bộ",
+    "text": "trụ sở tại số 1 đường độc lập, phường điện biên, quận ba đình, hà nội.",
+    "want_value": "phường điện biên, quận ba đình, hà nội",
+    "why": "Tên riêng bắt buộc viết hoa chữ đầu. Bỏ ràng buộc này thì 'quan trọng nhất' sẽ thành 'quận Trọng'."
+  },
+  {
+    "id": "F03",
+    "note": "Viết tắt P. / Q.",
+    "text": "Địa chỉ: 1 Độc Lập, P. Điện Biên, Q. Ba Đình, Hà Nội.",
+    "want_value": "P. Điện Biên, Q. Ba Đình, Hà Nội",
+    "why": "Chưa hỗ trợ dạng viết tắt P./Q./TX./TT. rất phổ biến trong dữ liệu logistics."
+  },
+  {
+    "id": "F04",
+    "note": "Ngoặc chú thích chen giữa các cấp",
+    "text": "Trụ sở ở phường Điện Biên (cũ), quận Ba Đình, Hà Nội.",
+    "want_value": "phường Điện Biên (cũ), quận Ba Đình, Hà Nội",
+    "why": "Khoảng cách giữa hai cấp tối đa 3 ký tự và chỉ được là dấu phẩy/space. '(cũ), ' dài hơn nên cụm bị cắt, chỉ giữ được phường."
+  },
+  {
+    "id": "F05",
+    "note": "Hậu tố tiếng Anh đầy đủ",
+    "text": "Located in Dien Bien Ward, Ba Dinh District, Hanoi.",
+    "want_value": "Dien Bien Ward, Ba Dinh District, Hanoi",
+    "why": "Đã hỗ trợ."
+  },
+  {
+    "id": "F06",
+    "note": "Thứ tự đảo ngược (tỉnh trước, phường sau)",
+    "text": "Hà Nội, quận Ba Đình, phường Điện Biên là nơi đặt trụ sở.",
+    "want_value": "Hà Nội, quận Ba Đình, phường Điện Biên",
+    "why": "Đã hỗ trợ, việc gộp cụm không phụ thuộc thứ tự cấp."
+  },
+  {
+    "id": "F07",
+    "note": "Địa chỉ vắt qua dấu xuống dòng",
+    "text": "Địa chỉ: phường Điện Biên,\nquận Ba Đình, Hà Nội.",
+    "want_value": "phường Điện Biên,\nquận Ba Đình, Hà Nội",
+    "why": "Đã hỗ trợ."
+  },
+  {
+    "id": "F08",
+    "note": "Thừa khoảng trắng kiểu OCR",
+    "text": "Trụ sở  tại  phường  Điện  Biên,  quận  Ba  Đình,  Hà  Nội.",
+    "want_value": "phường  Điện  Biên,  quận  Ba  Đình,  Hà  Nội",
+    "why": "Đã hỗ trợ. Giữ nguyên khoảng trắng thừa để offset vẫn khớp văn bản gốc."
+  },
+  {
+    "id": "F09",
+    "note": "Ô bảng markdown",
+    "text": "|Địa chỉ|phường Điện Biên, quận Ba Đình, Hà Nội|",
+    "want_value": "phường Điện Biên, quận Ba Đình, Hà Nội",
+    "why": "Đã sửa: trước đây dấu | bị nuốt vào cuối giá trị."
+  },
+  {
+    "id": "F10",
+    "note": "Thành phố nằm trong thành phố (Thủ Đức)",
+    "text": "Trụ sở tại phường Linh Trung, thành phố Thủ Đức, Thành phố Hồ Chí Minh.",
+    "want_value": "phường Linh Trung, thành phố Thủ Đức, Thành phố Hồ Chí Minh",
+    "why": "Đã hỗ trợ nhờ phân cấp 'thành phố' theo cả cụm."
+  },
+  {
+    "id": "F11",
+    "note": "Phường số + quận có tên",
+    "text": "Địa chỉ 100 Lê Lợi, Phường 12, Quận Gò Vấp, TP.HCM.",
+    "want_value": "Phường 12, Quận Gò Vấp, TP.HCM",
+    "why": "Đã hỗ trợ."
+  },
+  {
+    "id": "F12",
+    "note": "Đơn vị sau sáp nhập 2025",
+    "text": "Trụ sở tại phường Ba Đình, thành phố Hà Nội.",
+    "want_value": "phường Ba Đình, thành phố Hà Nội",
+    "why": "Đã hỗ trợ nhờ fallback sang ParseMode.FROM_2025."
+  },
+  {
+    "id": "F13",
+    "note": "Nhiều địa chỉ trong một câu",
+    "text": "Chi nhánh ở phường Bến Nghé, Quận 1 và phường 22, quận Bình Thạnh, TP.HCM.",
+    "want_value": "phường Bến Nghé, Quận 1",
+    "want_count": 2,
+    "why": "Đã hỗ trợ, tách đúng 2 cụm vì chữ 'và' làm khoảng cách vượt ngưỡng gộp."
+  },
+  {
+    "id": "F15",
+    "note": "Phường mới trùng tên quận cũ",
+    "text": "Trụ sở tại phường Ba Đình, thành phố Hà Nội.",
+    "want_value": "phường Ba Đình, thành phố Hà Nội",
+    "why": "Đã sửa: trước đây danh mục cũ trả về 'Quận Ba Đình' và làm mất cấp xã. Nay chấm điểm cả hai danh mục, chọn cái tra được tới cấp xã."
+  },
+  {
+    "id": "F16",
+    "note": "Đặc khu (cấp xã mới từ 2025)",
+    "text": "Trụ sở tại Đặc khu Lý Sơn, Quảng Ngãi.",
+    "want_value": "Đặc khu Lý Sơn, Quảng Ngãi",
+    "why": "Đã sửa: bổ sung 'Đặc khu' vào tiền tố cấp xã (13 đơn vị: Lý Sơn, Côn Đảo, Phú Quốc...)."
+  },
+  {
+    "id": "F17",
+    "note": "Viết hoa kiểu title case",
+    "text": "Trụ sở tại phường Na Lay, Thị Xã Mường Lay, tỉnh Điện Biên.",
+    "want_value": "phường Na Lay, Thị Xã Mường Lay, tỉnh Điện Biên",
+    "why": "Đã sửa: tiền tố nhận cả 'Thị Xã'/'Thành Phố'/'Thị Trấn' viết hoa từng chữ."
+  },
+  {
+    "id": "F18",
+    "note": "Tên đơn vị có từ thường ở giữa",
+    "text": "Trụ sở tại thị trấn Nông trường Phong Hải, huyện Bảo Thắng, tỉnh Lào Cai.",
+    "want_value": "thị trấn Nông trường Phong Hải, huyện Bảo Thắng, tỉnh Lào Cai",
+    "why": "Đã sửa riêng cho mẫu 'Nông trường' (7 đơn vị có thật). Các tên khác có từ thường ở giữa (Xã Pa ủ, Xã Đại áng — 5 đơn vị) vẫn còn sai."
+  },
+  {
+    "id": "F14",
+    "note": "Tên đường trùng tên tỉnh",
+    "text": "Số 5 đường Hà Nội, phường Vĩnh Trại, thành phố Lạng Sơn, tỉnh Lạng Sơn.",
+    "want_value": "phường Vĩnh Trại, thành phố Lạng Sơn, tỉnh Lạng Sơn",
+    "why": "Đã sửa: trước đây 'đường Hà Nội' bị nhận nhầm là tỉnh Hà Nội và gộp vào địa chỉ."
+  }
+]

@@ -1,0 +1,23 @@
+# Sinh lại được bằng tools/ — xem README
+build/
+
+# Môi trường ảo
+.venv*/
+venv/
+
+__pycache__/
+*.py[cod]
+
+# Weight NER tải riêng, không commit (deploy/weight/README.md hướng dẫn)
+deploy/weight/*
+!deploy/weight/README.md
+
+# Cấu hình compose theo từng máy — bản mẫu .env.example thì commit
+.env
+!.env.example
+
+# File tạm của LibreOffice/Excel
+.~*
+*.xlsx
+
+.gradio/

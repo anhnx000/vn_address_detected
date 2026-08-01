@@ -1,0 +1,42 @@
+# Giá trị cấu hình nằm ở .env (mẫu: .env.example) — file này chỉ nêu tên biến.
+#
+#     cp .env.example .env && docker compose up -d --build
+#
+services:
+  vn-address:
+    build:
+      context: .
+      args:
+        VARIANT: ${VARIANT}
+        TORCH_CUDA: ${TORCH_CUDA}
+        PIP_EXTRA_ARGS: ${PIP_EXTRA_ARGS}
+    image: vn-address:${VERSION}-${VARIANT}
+    container_name: vn-address
+    ports:
+      - "${PORT}:8000"
+    volumes:
+      - ${WEIGHT_HOST}:${WEIGHT_DIR}:ro
+    environment:
+      PORT: 8000
+      WORKERS: ${WORKERS}
+      ENABLE_UI: ${ENABLE_UI}
+      WEIGHT_DIR: ${WEIGHT_DIR}
+      NER_MODEL: ${NER_MODEL}
+      HF_HUB_OFFLINE: "1"
+      NVIDIA_VISIBLE_DEVICES: ${NVIDIA_VISIBLE_DEVICES}
+      NVIDIA_DRIVER_CAPABILITIES: compute,utility
+    restart: unless-stopped
+    # Cần nvidia-container-toolkit trên host. Host không có GPU: đặt
+    # TORCH_CUDA=cpu trong .env và xoá dòng này.
+    gpus: all
+    healthcheck:
+      test: ["CMD", "python", "-c",
+             "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health',timeout=4).status==200 else 1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: ${START_PERIOD}
+    deploy:
+      resources:
+        limits:
+          memory: ${MEMORY_LIMIT}

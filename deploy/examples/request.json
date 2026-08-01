@@ -1,0 +1,10 @@
+{
+  "chunks_original": [
+    "**[SOURCE]** news : The National Assembly Building at 1 Doc Lap Street will open its doors to visitors this week. Opening hours are from 8:30 am to 4:30 pm.",
+    "**[SOURCE]** mia : Nhà Quốc hội Việt Nam tọa lạc tại số 1 đường Độc Lập, phường Điện Biên, quận Ba Đình, Hà Nội.\nGiờ mở cửa từ 8h00 đến 17h00 hằng ngày.",
+    "**[SOURCE]** local : Chi nhánh phía Nam đặt tại số 135 Nam Kỳ Khởi Nghĩa, phường Bến Nghé, Quận 1, TP.HCM.",
+    "**[SOURCE]** thongbao : Sau sáp nhập, trụ sở chuyển về xã Tam Hợp, Tỉnh Nghệ An.",
+    "**[SOURCE]** youtube :  công  trình  này  xây  dựng  trong  5  năm\n{ts:42} \n và  đưa  vào  sử  dụng  từ  lâu."
+  ],
+  "options": { "infer_context": false, "slim": true }
+}
