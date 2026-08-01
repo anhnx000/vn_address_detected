@@ -11,9 +11,9 @@ import time
 
 import gradio as gr
 
-from . import converter as CV
-from . import extractor as EA
-from . import ner as NER
+from .. import converter as CV
+from .. import extractor as EA
+from .. import ner as NER
 
 SAMPLE = json.dumps(
     {

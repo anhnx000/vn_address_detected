@@ -114,6 +114,7 @@ def load_cases(path: str | Path) -> list:
     if not path.exists():
         raise SystemExit(
             f"không có {path}\n"
+            f"  (đường dẫn tính theo thư mục hiện tại — chạy từ GỐC REPO)\n"
             f"  bộ đo nằm trong build/ và không commit — sinh lại bằng:\n"
             f"    python -m tools.make_benchmark500\n"
             f"    python -m tools.make_hard\n"

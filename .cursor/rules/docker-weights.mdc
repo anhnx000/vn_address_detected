@@ -1,0 +1,61 @@
+---
+description: Cấu hình Docker qua .env và quy tắc một-gốc WEIGHT_DIR cho đường dẫn weight
+globs: ["deploy/Dockerfile", "deploy/docker-compose.yaml", "deploy/.env*", "src/vnaddress/weights.py", "deploy/scripts/**/*.sh"]
+alwaysApply: false
+---
+
+# Docker và đường dẫn weight
+
+## Cấu hình nằm ở .env, không nằm trong compose
+
+`docker-compose.yaml` chỉ nêu **TÊN** biến; mọi giá trị ở `deploy/.env`
+(mẫu: `.env.example`, có commit). Bước 0 bắt buộc:
+
+```bash
+cd deploy && cp .env.example .env
+```
+
+Thiếu `.env` thì compose thay mọi biến bằng **chuỗi rỗng** và container chạy
+sai. Khi thêm tuỳ chọn mới: thêm biến vào `.env.example` kèm giải thích, rồi
+tham chiếu `${TÊN_BIẾN}` trong compose — **không** viết giá trị mặc định inline
+(`${VAR:-default}`) vào file compose nữa.
+
+Tag image suy ra `vn-address:${VERSION}-${VARIANT}`; không còn biến `IMAGE_TAG`.
+
+## Mọi path weight neo vào một gốc
+
+```
+$WEIGHT_DIR/          <- gốc, đúng chỗ volume mount (mặc định /srv/weight)
+  $NER_MODEL/         <- CHỈ tên thư mục con; đây là thứ thường phải đổi
+  hf/                 <- HF_HOME, SUY RA = $WEIGHT_DIR/hf
+```
+
+- `HF_HOME` do `weights.ensure_hf_home()` suy ra, và đã là ENV sẵn trong image.
+  **Không** khai báo lại trong compose — từng có lúc ba khoá `WEIGHT_DIR` trùng
+  tên trong `environment:`, YAML lấy cái cuối, làm weight resolve sai hoàn toàn.
+- YAML **không cảnh báo khoá trùng** — nó lặng lẽ lấy giá trị cuối. Thêm biến
+  môi trường thì kiểm tra lại bằng `docker compose config`.
+- `volumes` phải mount tới `${WEIGHT_DIR}` chứ đừng viết cứng `/srv/weight`, để
+  đường dẫn không trôi khỏi biến.
+
+## Kiểm tra nhanh
+
+```bash
+docker compose config          # xem giá trị đã resolve
+python -c "from vnaddress import weights as W; print(W.describe())"
+```
+
+Đúng thì `ner_model` là **path local** (`/srv/weight/gliner_multi-v2.1`). Nếu ra
+`urchade/gliner_multi-v2.1` nghĩa là không thấy weight local và đang định tải từ
+HF hub — với `HF_HUB_OFFLINE=1` sẽ hỏng.
+
+## Lưu ý khác
+
+- Build context là **gốc repo** (`context: ..`), nên `.dockerignore` phải nằm ở
+  gốc repo. Thiếu nó thì `.venv-cuda/` và `deploy/weight/` (~2.5GB) bị gửi vào
+  context mỗi lần build.
+- Image cài gói bằng `pip install .` từ `pyproject.toml`; đường import trong
+  container y hệt ở repo (`vnaddress.web.main:app`).
+- `gpus: all` là vô điều kiện — host không GPU thì bản slim cũng không `up`
+  được; đặt `TORCH_CUDA=cpu` và xoá dòng đó.
+- Không commit `deploy/weight/` (2.2GB) và `deploy/.env`.

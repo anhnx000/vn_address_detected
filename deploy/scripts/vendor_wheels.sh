@@ -6,12 +6,13 @@
 #   bash scripts/vendor_wheels.sh ner      # bản kèm GLiNER (~3GB)
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
+ROOT="$(cd "$HERE/.." && pwd)"          # phụ thuộc khai báo ở pyproject.toml
 VARIANT="${1:-slim}"
-REQ="$HERE/requirements.txt"
-[ "$VARIANT" = "ner" ] && REQ="$HERE/requirements-ner.txt"
+TARGET="$ROOT"
+[ "$VARIANT" = "ner" ] && TARGET="$ROOT[ner]"
 
 # Wheel phải khớp nền tảng của image (python:3.11-slim = linux x86_64, cp311)
-python -m pip download -r "$REQ" -d "$HERE/wheels" \
+python -m pip download "$TARGET" -d "$HERE/wheels" \
     --platform manylinux2014_x86_64 --python-version 3.11 \
     --implementation cp --only-binary=:all: "${@:2}"
 

@@ -23,8 +23,8 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import ORJSONResponse, RedirectResponse, StreamingResponse
 
-from . import extractor as EA
-from .schemas import (ConvertItem, ConvertRequest, ConvertResponse,
+from .. import extractor as EA
+from ..schemas import (ConvertItem, ConvertRequest, ConvertResponse,
                       ExtractConvertItem, ExtractConvertRequest,
                       ExtractConvertResponse, ExtractRequest, ExtractResponse,
                       Health, Info, Location, Meta, NewUnit)
@@ -72,7 +72,7 @@ async def lifespan(_app: FastAPI):
     EA.extract(["**[SOURCE]** t : Trụ sở tại phường Điện Biên, "
                 "quận Ba Đình, Hà Nội."])
     try:
-        from . import converter as CV
+        from .. import converter as CV
 
         CV.convert_one("phường Điện Biên, quận Ba Đình, Hà Nội")
     except Exception:
@@ -109,7 +109,7 @@ def health():
 def _hybrid_available() -> bool:
     """Image này có kèm thư viện model cho /v1/extract/hybrid không."""
     try:
-        from . import ner
+        from .. import ner
 
         return ner.available()
     except Exception:
@@ -120,7 +120,7 @@ def _hybrid_available() -> bool:
 def info():
     from vietnamadminunits.database import query
 
-    from . import weights as W
+    from .. import weights as W
 
     def count(sql):
         try:
@@ -161,7 +161,7 @@ def _guard(chunks):
 
 def _require_model(path_hint: str):
     """Trả về tagger, hoặc 503 kèm hướng dẫn nếu image không có model."""
-    from . import ner
+    from .. import ner
 
     if not ner.available():
         raise HTTPException(
@@ -278,7 +278,7 @@ CONVERT_DOC = """Ánh xạ 63 tỉnh / 3 cấp → 34 tỉnh / 2 cấp.
 
 def _run_convert(req: ConvertRequest, hybrid: bool = False):
     """Chạy convert. `hybrid=True` dùng NER khi trích từ `chunks_original`."""
-    from . import converter as CV
+    from .. import converter as CV
 
     chunks = req.chunks_original
     if not req.addresses and not chunks:
@@ -344,7 +344,7 @@ def convert_hybrid(req: ConvertRequest):
 
 def _run_extract_and_convert(req: ExtractConvertRequest, hybrid: bool = False):
     """Trích xuất rồi chuyển đổi. `hybrid` có thể bị ghi đè bởi options.engine."""
-    from . import converter as CV
+    from .. import converter as CV
 
     chunks = req.chunks_original
     n_chars = _guard(chunks)
@@ -422,7 +422,7 @@ def extract_and_convert_hybrid(req: ExtractConvertRequest):
 
 
 def _xlsx_response(req: ExtractRequest, hybrid: bool = False):
-    from .report import build_workbook
+    from ..report import build_workbook
 
     chunks, locs, *_ = _run(req, hybrid=hybrid)
     wb = build_workbook(chunks, locs)

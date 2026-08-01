@@ -1,7 +1,0 @@
-# Chỉ cần khi build biến thể có GLiNER (các endpoint /hybrid).
-# Đánh đổi: thêm ~2.2GB weight + ~1GB torch, và ~32ms/tài liệu trên GPU.
-# Đổi lại recall trên địa chỉ viết KHÔNG tiền tố cấp: 30/120 -> 66/120 trọn
-# trên bộ "khó" (python -m bench.ab_ner), precision giữ nguyên.
--r requirements.txt
-torch==2.13.0
-gliner==0.2.28

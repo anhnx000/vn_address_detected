@@ -1,0 +1,52 @@
+---
+description: Bất biến vị trí ký tự và ràng buộc "model không được tự quyết" khi sửa engine trích xuất
+globs: ["src/vnaddress/**/*.py", "bench/**/*.py", "tools/**/*.py"]
+alwaysApply: false
+---
+
+# Bất biến của engine trích xuất
+
+## 1. Vị trí ký tự phải truy ngược được
+
+Mọi thay đổi phải giữ:
+
+```python
+chunks_original[chunk_index][start_position:end_position] == value
+```
+
+Đầu vào giữ **nguyên văn**, không làm sạch trước — mọi thao tác chuẩn hoá,
+bỏ dấu, hạ chữ thường trên văn bản gốc đều phá vị trí ký tự. Chuẩn hoá chỉ được
+làm trên **bản sao tạm** dùng để tra cứu, không ghi đè chuỗi gốc.
+
+Đây là bất biến bên tiêu thụ dựa vào để tô sáng lại đoạn văn bản; giao diện
+`/ui` có bảng *Tự kiểm tra* xác nhận nó ngay trên màn hình.
+
+## 2. Model không được tự quyết
+
+Span do NER đề xuất (`src/vnaddress/ner.py`) vẫn phải:
+
+1. tra được trong danh mục hành chính, **và**
+2. ghép được theo quan hệ phường–quận–tỉnh với một đơn vị đã nhận ở gần đó
+
+Bỏ ràng buộc phả hệ này thì precision tụt từ 1.000 xuống 0.851 — mọi danh từ
+riêng trùng tên một xã trong 10.040 xã đều lọt.
+
+## 3. Bẫy: `tagger` không bật hybrid
+
+`extract_with_trace(chunks, tagger=...)` **không** chạy nhánh hybrid. Tham số đó
+chỉ điền trường chẩn đoán `ner` để hiển thị, không đổi `locations`. Nhánh hybrid
+thật là `ner.extract_hybrid(chunks, tagger=...)`.
+
+Đo hiệu năng hay so sánh engine mà truyền `tagger` cho `extract_with_trace` là
+đang đo một lượt forward bỏ đi.
+
+## 4. Sửa xong phải chạy lại cổng chất lượng
+
+| Lệnh | Phải đạt |
+|---|---|
+| `python -m bench.eval_testcases` | 17/17, P=R=F1=1.000 |
+| `python -m bench.report500` | 500/500, F1=1.0000 |
+| `python -m bench.failcases` | 18/18 |
+
+Quy tắc chấm nằm ở `bench/scoring.py` — nơi duy nhất. Đừng cài lại phép so khớp
+trong từng script đo.

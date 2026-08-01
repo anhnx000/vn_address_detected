@@ -15,9 +15,8 @@ Trước đây bộ này chỉ được chạy gián tiếp trong sheet "Điểm
 import argparse
 import json
 
-from deploy.src import extractor as EA
+from vnaddress import extractor as EA
 
-import paths
 
 
 def run(cases):
@@ -34,7 +33,7 @@ def run(cases):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("-f", "--file", default=paths.FAILCASES)
+    ap.add_argument("-f", "--file", default="data/failcases.json")
     ap.add_argument("-v", "--verbose", action="store_true",
                     help="in thêm lý do vì sao case này khó")
     args = ap.parse_args()

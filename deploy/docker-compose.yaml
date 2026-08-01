@@ -5,7 +5,9 @@
 services:
   vn-address:
     build:
-      context: .
+      # Context là GỐC REPO vì src/ và pyproject.toml nằm ngoài deploy/.
+      context: ..
+      dockerfile: deploy/Dockerfile
       args:
         VARIANT: ${VARIANT}
         TORCH_CUDA: ${TORCH_CUDA}

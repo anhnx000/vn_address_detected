@@ -164,15 +164,16 @@ print(d.get('weight_dir'), '->', d.get('ner_model'))
 ```bash
 cd /home/<user>/work/extract-address/deploy
 
-# slim
-docker build -t vn-address:1.5.0-slim .
+# slim — chạy ở GỐC REPO vì context gồm src/ và pyproject.toml
+cd /home/<user>/work/extract-address
+docker build -f deploy/Dockerfile -t vn-address:1.5.0-slim .
 docker run --rm -d --name vn-address -p 8000:8000 \
   -v "$PWD/weight:/srv/weight:ro" \
   vn-address:1.5.0-slim
 
 # ner
 bash scripts/fetch_weights.sh
-docker build -t vn-address:1.5.0-ner --build-arg VARIANT=ner .
+docker build -f deploy/Dockerfile -t vn-address:1.5.0-ner --build-arg VARIANT=ner .
 docker run --rm -d --name vn-address -p 8000:8000 --memory=4g \
   -v "$PWD/weight:/srv/weight:ro" \
   -e WORKERS=1 \
@@ -491,25 +492,34 @@ tên ghi trong văn bản không.
 
 ## Cấu trúc thư mục
 
+Thư mục này CHỈ chứa phần đóng gói. Mã nguồn nằm ở `src/vnaddress/` tại gốc repo,
+và build context là gốc repo (`context: ..` trong compose).
+
 ```
 deploy/
 ├── Dockerfile              build image (ARG VARIANT=slim|ner)
-├── docker-compose.yaml     chạy nhanh 1 lệnh
-├── requirements.txt        phụ thuộc bản gọn (không torch)
-├── requirements-ner.txt    phụ thuộc bản có GLiNER
-├── src/
-│   ├── extractor.py        engine trích xuất
-│   ├── gazetteer.py        tra danh mục chịu sai lệch dấu/hoa thường/viết tắt
-│   ├── api.py              FastAPI: extract[/hybrid], convert[/hybrid],
-│   │                       extract_and_convert[/hybrid], extract[.xlsx|/hybrid.xlsx]
-│   ├── schemas.py          hợp đồng dữ liệu (pydantic)
-│   ├── report.py           dựng workbook Excel
-│   ├── ui.py               giao diện tự kiểm thử (Gradio)
-│   └── main.py             điểm vào: API + UI trên cùng cổng
+├── docker-compose.yaml     chạy nhanh 1 lệnh; giá trị lấy từ .env
+├── .env.example            mọi tuỳ chọn, kèm giải thích
 ├── weight/                 MOUNT vào /srv/weight lúc chạy, không nhúng vào image
 ├── scripts/vendor_wheels.sh  tải sẵn wheel để build offline
-├── examples/               request mẫu + script curl
-└── tests/smoke_test.py     26 assertion nghiệm thu sau deploy
+└── examples/               request mẫu + script curl
+
+<gốc repo>
+├── pyproject.toml          phụ thuộc DUY NHẤT, extras [ner] [dev]
+├── src/vnaddress/
+│   ├── extractor.py        engine trích xuất
+│   ├── gazetteer.py        tra danh mục chịu sai lệch dấu/hoa thường/viết tắt
+│   ├── converter.py        ánh xạ địa chỉ cũ -> sau sáp nhập 1/7/2025
+│   ├── ner.py              nhánh hybrid
+│   ├── schemas.py          hợp đồng dữ liệu (pydantic)
+│   ├── report.py           dựng workbook Excel
+│   ├── weights.py          resolve path weight
+│   └── web/
+│       ├── api.py          FastAPI: extract[/hybrid], convert[/hybrid],
+│       │                   extract_and_convert[/hybrid], extract[.xlsx|…]
+│       ├── ui.py           giao diện tự kiểm thử (Gradio)
+│       └── main.py         điểm vào: API + UI trên cùng cổng
+└── tests/smoke_test.py     nghiệm thu sau deploy (53 slim / 56 ner)
 ```
 
 ## Ghi chú khi build sau proxy doanh nghiệp
@@ -519,12 +529,12 @@ Mạng có chặn/giải mã TLS thì pip trong container sẽ báo
 
 ```bash
 # 1. Bỏ qua verify cho PyPI (nhanh, chỉ dùng khi tin tưởng mạng nội bộ)
-docker build -t vn-address:1.0.0 \
+docker build -f deploy/Dockerfile -t vn-address:1.0.0 \
   --build-arg PIP_EXTRA_ARGS="--trusted-host pypi.org --trusted-host files.pythonhosted.org" .
 
 # 2. Vendor sẵn wheel rồi build offline hoàn toàn (khuyến nghị khi bàn giao)
 bash scripts/vendor_wheels.sh
-docker build -t vn-address:1.0.0 .        # tự phát hiện wheels/ và cài offline
+docker build -f deploy/Dockerfile -t vn-address:1.0.0 .   # tự phát hiện wheels/, cài offline
 ```
 
 Dockerfile đã đặt `PIP_DEFAULT_TIMEOUT=120` và `PIP_RETRIES=10` để chịu được
@@ -539,6 +549,6 @@ Image `vn-address:1.0.0` build và chạy thật trên máy phát triển:
 | Kích thước image | 153 MB (`docker image inspect`; cột SIZE của `docker images` báo 689 MB vì tính cả tầng nền dùng chung) |
 | RAM lúc chạy | ~290 MB |
 | Healthcheck | `healthy` |
-| `tests/smoke_test.py` | 26/26 pass |
+| `tests/smoke_test.py` | 53 pass (slim) / 56 (ner), 0 fail |
 | Giao diện `/ui` | render đúng, không lỗi JS, bảng *Tự kiểm tra* toàn ✅ |
 | Weight mount `-v ./weight:/srv/weight:ro` | đọc được trong container |

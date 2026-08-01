@@ -30,7 +30,7 @@ systemd-run --user --unit="$UNIT" \
   --setenv=ENABLE_UI=1 \
   --setenv=PYTHONNOUSERSITE=1 \
   --property=Restart=on-failure \
-  "$VENV" -m uvicorn src.main:app --host 0.0.0.0 --port "$PORT" --workers 1
+  "$VENV" -m uvicorn vnaddress.web.main:app --host 0.0.0.0 --port "$PORT" --workers 1
 
 for i in $(seq 1 40); do
   if curl -sf "http://127.0.0.1:${PORT}/health" >/dev/null; then

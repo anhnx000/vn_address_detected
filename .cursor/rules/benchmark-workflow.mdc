@@ -1,0 +1,56 @@
+---
+description: Cách chạy và đọc bộ đo chất lượng của extract-address. Dùng khi cần đo, benchmark, chạy hồi quy, sinh lại dữ liệu trong build/, hoặc chẩn đoán khi điểm tụt sau khi sửa engine.
+alwaysApply: false
+---
+
+# Quy trình đo
+
+Chạy từ gốc repo bằng `./.venv-cuda/bin/python`.
+
+## Sinh dữ liệu đo
+
+`build/` không commit. Thiếu thì script báo lỗi kèm hướng dẫn:
+
+```bash
+python -m tools.make_benchmark500      # -> build/benchmark500.json
+python -m tools.make_hard              # -> build/benchmark_hard.json
+python -m tools.make_messy             # cần benchmark500.json trước
+```
+
+Cả ba deterministic (seed cố định) — chạy lại ra file byte-identical.
+
+## Chạy, nhanh trước chậm sau
+
+| Lệnh | Phải đạt |
+|---|---|
+| `python -m bench.eval_testcases` | 17/17, P=R=F1=1.000 |
+| `python -m bench.failcases` | 18/18 |
+| `python -m bench.report500` | 500/500, F1=1.0000, ~1.4 ms/case |
+| `python -m bench.report500 -f build/benchmark_messy.json` | 475/475, F1=1.0000 |
+| `python -m bench.ab_ner` (cần GPU + weight) | luật 30/120 · hybrid 66/120 |
+
+`eval_testcases` và `report500` thoát `!= 0` khi sai — dùng làm cổng CI.
+`failcases` luôn thoát 0: bảng theo dõi tiến độ, không phải cổng hồi quy.
+
+## Khi có case sai
+
+1. Đọc phân tích `report500` tự in (cắt theo loại lỗi, thời kỳ hành chính, cấp
+   huyện/xã, kiểu gõ, tỉnh) **trước khi** mở code.
+2. Sai rải đều mọi chiều → lỗi tầng chung (bất biến vị trí, `filter_records`).
+   Sai dồn một chỗ → thiếu alias trong gazetteer, sửa hẹp.
+3. `BỎ SÓT` + `THỪA` cùng một case thường là lệch ranh giới span, không phải
+   thiếu dữ liệu — xem `group_subspans` (`max_gap`) và `_extend_hyphen`.
+4. Sửa rồi chạy lại từ đầu. Chỉ dừng khi mọi con số khớp bảng trên.
+
+Chi tiết từng span: `python -m bench.eval_testcases -v`.
+Soi từng case trong Excel: `python -m bench.report500 -x build/bao_cao.xlsx`.
+
+## Ràng buộc
+
+- Quy tắc chấm ở `bench/scoring.py`, nơi duy nhất. Đừng cài lại phép so khớp
+  trong từng script đo.
+- `bench/ab_ner.py` cố ý dùng thang **nới lỏng** riêng (đếm theo cấp, bỏ dấu) vì
+  khi so hai engine thì nhận đúng địa chỉ quan trọng hơn ranh giới ký tự. Đừng
+  gộp hai thang này làm một.
+- Bộ đo phải gọi thẳng `vnaddress`. Script đo nào tự cài lại logic trích xuất
+  là lỗi — nó sẽ trôi khỏi hàng thật.

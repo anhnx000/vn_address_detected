@@ -9,9 +9,8 @@ Thoát 0 khi mọi case đúng hoàn toàn — dùng được làm cổng CI.
 
 import argparse
 
-from deploy.src import extractor as EA
+from vnaddress import extractor as EA
 
-import paths
 from bench import scoring
 
 
@@ -19,7 +18,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("-v", "--verbose", action="store_true",
                     help="in chi tiết cả case đã đúng")
-    ap.add_argument("-f", "--file", default=paths.TESTCASES)
+    ap.add_argument("-f", "--file", default="data/testcases.json")
     args = ap.parse_args()
 
     cases = scoring.load_cases(args.file)

@@ -1,0 +1,29 @@
+# Build context là GỐC REPO (docker-compose.yaml đặt context: ..).
+# Không lọc ở đây thì .venv-cuda (~224MB) và deploy/weight (~2.2GB) bị gửi vào
+# context mỗi lần build.
+
+.venv*/
+venv/
+**/__pycache__
+**/*.pyc
+
+# Weight mount lúc chạy, KHÔNG nhúng vào image
+deploy/weight/
+
+# Xưởng đo — không thuộc image sản phẩm
+bench/
+tools/
+data/
+build/
+tests/
+
+.git
+.gitignore
+.claude/
+.cursor/
+*.md
+!deploy/weight/README.md
+.env
+.env.example
+*.xlsx
+.gradio/

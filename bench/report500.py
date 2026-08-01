@@ -12,9 +12,8 @@ import time
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 
-from deploy.src import extractor as EA
+from vnaddress import extractor as EA
 
-import paths
 from bench import scoring
 
 
@@ -88,7 +87,7 @@ def print_error_analysis(res: list[CaseRun], tally: scoring.Tally) -> list:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("-f", "--file", default=paths.BENCHMARK_500)
+    ap.add_argument("-f", "--file", default="build/benchmark500.json")
     ap.add_argument("-x", "--excel", help="đường dẫn file .xlsx muốn xuất")
     args = ap.parse_args()
 
@@ -141,7 +140,7 @@ def export(cases, res: list[CaseRun], path, verdicts, prf, elapsed, n_chars):
     from openpyxl import Workbook
     from openpyxl.styles import Alignment, Font, PatternFill
 
-    from deploy.src import report as RP
+    from vnaddress import report as RP
 
     wb = Workbook()
     wb.remove(wb.active)

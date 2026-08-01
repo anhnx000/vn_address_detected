@@ -1,0 +1,37 @@
+---
+description: Bố cục hai tầng của extract-address và quy tắc một-bản-engine
+alwaysApply: true
+---
+
+# extract-address — nền tảng
+
+Trích xuất địa chỉ hành chính Việt Nam từ chunk văn bản Việt/Anh.
+
+- `src/vnaddress/` — **thư viện**: engine + FastAPI + web UI (`web/`)
+- `deploy/` — **đóng gói**: chỉ Dockerfile, compose, `.env.example`, scripts
+- `bench/` `tools/` `data/` — **xưởng đo**, chạy trên chính gói `vnaddress`
+- `build/` — sinh ra, gitignored, xoá thoải mái
+- `bench/scoring.py` — nơi DUY NHẤT định nghĩa "thế nào là khớp"
+
+## Chỉ có MỘT bản engine
+
+```python
+from vnaddress import extractor as EA, gazetteer as GZ, ner as NER
+```
+
+Không tạo bản sao `extractor.py` / `gazetteer.py` ngoài `src/vnaddress/`. Repo từng
+có hai bản giống hệt và chúng đã trôi khỏi nhau trước khi được gộp.
+
+## Chạy
+
+`pip install -e .` một lần, rồi `vnaddress` import được từ mọi CWD. Riêng
+`bench/` và `tools/` chạy bằng `python -m` từ **gốc repo**.
+Môi trường: `./.venv-cuda/bin/python`.
+
+```bash
+python -m bench.eval_testcases          # cổng hồi quy: 17/17
+python -m bench.report500               # 500/500, F1=1.0000
+uvicorn vnaddress.web.main:app --port 8000
+```
+
+Sửa engine xong **phải** chạy lại hai lệnh đo trên và giữ nguyên con số.

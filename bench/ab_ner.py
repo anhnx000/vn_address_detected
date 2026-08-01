@@ -5,11 +5,11 @@
 
 Hai nhánh đo ở đây là ĐÚNG hai nhánh chạy thật trong sản phẩm:
 
-    A. deploy.src.extractor.extract   -> endpoint /v1/extract
-    B. deploy.src.ner.extract_hybrid  -> endpoint /v1/extract/hybrid
+    A. vnaddress.extractor.extract   -> endpoint /v1/extract
+    B. vnaddress.ner.extract_hybrid  -> endpoint /v1/extract/hybrid
 
 Trước đây file này tự cài lại một bản NER riêng (chỉ lọc danh mục, chưa có lọc
-phả hệ, chỉ một lượt). Bản đó đã lạc hậu so với ``deploy/src/ner.py``, nên con
+phả hệ, chỉ một lượt). Bản đó đã lạc hậu so với ``vnaddress/ner.py``, nên con
 số A/B đo được không còn là con số của hàng thật. Giờ gọi thẳng module sản phẩm.
 
 Chấm điểm nới lỏng theo đúng ưu tiên đã chốt: **nhận đúng địa chỉ quan trọng
@@ -20,11 +20,10 @@ hoặc nằm trong nó (so sau khi bỏ dấu, bỏ hoa thường).
 import argparse
 import time
 
-from deploy.src import extractor as EA
-from deploy.src import gazetteer as GZ
-from deploy.src import ner as NER
+from vnaddress import extractor as EA
+from vnaddress import gazetteer as GZ
+from vnaddress import ner as NER
 
-import paths
 from bench import scoring
 
 
@@ -66,7 +65,7 @@ def score(cases, fn):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("-f", "--file", default=paths.BENCHMARK_HARD)
+    ap.add_argument("-f", "--file", default="build/benchmark_hard.json")
     args = ap.parse_args()
     cases = scoring.load_cases(args.file)
 

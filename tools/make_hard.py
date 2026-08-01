@@ -24,13 +24,13 @@ Ba nhóm:
 
 import argparse
 import json
+from pathlib import Path
 import random
 import re
 import unicodedata
 
 from vietnamadminunits.database import query
 
-import paths
 
 
 def unaccent(s):
@@ -83,7 +83,7 @@ def typo(name: str) -> str:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("-o", "--output", default=paths.BENCHMARK_HARD)
+    ap.add_argument("-o", "--output", default="build/benchmark_hard.json")
     ap.add_argument("--per-group", type=int, default=40)
     ap.add_argument("--seed", type=int, default=20260731)
     args = ap.parse_args()
@@ -159,6 +159,7 @@ def main():
                 e["start_position"]:e["end_position"]]
             assert got == e["value"], (c["id"], got, e["value"])
 
+    Path(args.output).parent.mkdir(parents=True, exist_ok=True)
     json.dump(cases, open(args.output, "w", encoding="utf-8"),
               ensure_ascii=False, indent=1)
 

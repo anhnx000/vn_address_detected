@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vnaddress"
+version = "1.5.0"
+description = "Trích xuất địa chỉ hành chính Việt Nam từ văn bản hỗn hợp Việt/Anh"
+requires-python = ">=3.11"
+
+# Engine thuần regex + danh mục hành chính: KHÔNG cần torch/transformers.
+# Toàn bộ "weight" của nhánh luật là danh mục ~11MB đi kèm vietnamadminunits.
+dependencies = [
+    "vietnamadminunits==1.0.4",
+    "fastapi==0.141.1",
+    "uvicorn[standard]==0.52.0",
+    "pydantic==2.13.4",
+    "gradio==6.21.0",       # giao diện tự kiểm thử tại /ui
+    "openpyxl==3.1.5",      # endpoint /v1/extract.xlsx và báo cáo offline
+]
+
+[project.optional-dependencies]
+# Nhánh hybrid (/v1/extract/hybrid). Thêm ~1GB torch + ~2.2GB weight tải riêng.
+# Đổi lại recall trên địa chỉ viết KHÔNG tiền tố cấp: 30/120 -> 66/120 trọn.
+ner = [
+    "torch==2.13.0",
+    "gliner==0.2.28",
+]
+# Chạy bench/ và tools/.
+dev = [
+    "pytest>=8.0",
+]
+
+[project.scripts]
+vnaddress = "vnaddress.extractor:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -27,12 +27,12 @@ xuất hiện ĐÚNG MỘT LẦN trong chunk để ranh giới span không mơ h
 
 import argparse
 import json
+from pathlib import Path
 import random
 from collections import Counter
 
 from vietnamadminunits.database import query
 
-import paths
 from tools import templates as T
 
 DIACRITIC_PROVINCES = {"Thành phố Hồ Chí Minh": "TP.HCM",
@@ -285,7 +285,7 @@ def build_case(idx, rnd, row, era, extra_row=None, empty=False):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("-n", type=int, default=500)
-    ap.add_argument("-o", "--output", default=paths.BENCHMARK_500)
+    ap.add_argument("-o", "--output", default="build/benchmark500.json")
     ap.add_argument("--seed", type=int, default=20260730)
     ap.add_argument("--pct-2025", type=float, default=0.30)
     ap.add_argument("--pct-mixed", type=float, default=0.10)
@@ -322,6 +322,7 @@ def main():
                 e["start_position"]:e["end_position"]]
             assert got == e["value"], (c["id"], got, e["value"])
 
+    Path(args.output).parent.mkdir(parents=True, exist_ok=True)
     with open(args.output, "w", encoding="utf-8") as f:
         json.dump(cases, f, ensure_ascii=False, indent=1)
 

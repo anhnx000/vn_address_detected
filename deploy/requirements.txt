@@ -1,7 +1,0 @@
-# Engine: thuần regex + gazetteer, KHÔNG cần torch/transformers.
-vietnamadminunits==1.0.4   # danh mục hành chính (63 tỉnh cũ + 34 tỉnh mới) ~11MB
-fastapi==0.141.1
-uvicorn[standard]==0.52.0
-pydantic==2.13.4
-gradio==6.21.0             # giao diện tự kiểm thử tại /ui
-openpyxl==3.1.5            # endpoint /v1/extract.xlsx

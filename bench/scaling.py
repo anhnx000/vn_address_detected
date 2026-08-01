@@ -10,12 +10,12 @@ trang du lịch địa phương, cổng thông tin tỉnh) — xem README để 
 
 import argparse
 import json
+from pathlib import Path
 import time
 
-from deploy.src import ner as NER
-from deploy.src.extractor import benchmark, extract
+from vnaddress import ner as NER
+from vnaddress.extractor import benchmark, extract
 
-import paths
 
 # (tên VI, tên EN, đường, phường, quận/huyện/TP, tỉnh, mô tả EN)
 LANDMARKS = [
@@ -143,11 +143,12 @@ def main():
     ap.add_argument("--repeat", type=int, default=20)
     ap.add_argument("--with-ner", action="store_true")
     ap.add_argument("--dump", type=int, metavar="N")
-    ap.add_argument("--out", default=paths.BUILD / "scaling_input.json")
+    ap.add_argument("--out", default="build/scaling_input.json")
     args = ap.parse_args()
 
     if args.dump:
         chunks = make_input(args.dump)
+        Path(args.out).parent.mkdir(parents=True, exist_ok=True)
         with open(args.out, "w", encoding="utf-8") as f:
             json.dump({"chunks_original": chunks}, f, ensure_ascii=False, indent=2)
         print(f"-> {args.out} ({args.dump} source, "

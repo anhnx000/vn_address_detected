@@ -7,22 +7,31 @@ Repo có hai tầng, tách bạch:
 
 | | Ở đâu | Là gì |
 |---|---|---|
-| **Sản phẩm** | [`deploy/`](deploy/README.md) | Engine + API + web UI + Docker. Đây là thứ đem bàn giao. |
-| **Xưởng đo** | `bench/`, `tools/`, `data/` | Bộ sinh dữ liệu và bộ đo chạy **trên chính engine trong `deploy/src`**. |
+| **Thư viện** | `src/vnaddress/` | Engine + API + web UI. Gói cài được bằng pip. |
+| **Đóng gói** | [`deploy/`](deploy/README.md) | CHỈ Dockerfile, compose, `.env.example`, scripts. |
+| **Xưởng đo** | `bench/`, `tools/`, `data/` | Bộ sinh dữ liệu và bộ đo, chạy trên chính gói `vnaddress`. |
 
-Nguyên tắc: **chỉ có một bản engine**. `bench/` và `tools/` import
-`deploy.src.extractor`, không giữ bản sao riêng — trước đây repo có hai bản
-`extract_address.py` / `deploy/src/extractor.py` giống hệt nhau và chúng đã bắt
-đầu trôi khỏi nhau.
+Nguyên tắc: **một đường import duy nhất**. Ở repo, trong container hay trong
+`bench/` đều là `from vnaddress import ...` — trước đây cùng một module có ba
+đường import khác nhau, và trước nữa còn có hai bản engine trôi khỏi nhau.
 
 ## Bố cục
 
 ```
-deploy/                 GÓI BÀN GIAO — có README riêng, đọc file đó để chạy thật
-  src/extractor.py        engine: regex tiền tố + gazetteer hành chính
-  src/ner.py              nhánh hybrid: model NER đề xuất ứng viên
-  src/api.py  src/ui.py   FastAPI + giao diện tự kiểm thử
+src/vnaddress/          THƯ VIỆN — `pip install -e .` là import được từ mọi nơi
+  extractor.py            engine: regex tiền tố + gazetteer hành chính
+  gazetteer.py            danh mục hành chính + tra cứu mờ
+  ner.py                  nhánh hybrid: model NER đề xuất ứng viên
+  converter.py            ánh xạ địa chỉ cũ -> sau sáp nhập 1/7/2025
+  weights.py  report.py  schemas.py
+  web/                    api.py · ui.py · main.py  (FastAPI + /ui)
+
+deploy/                 ĐÓNG GÓI — có README riêng, đọc file đó để chạy thật
+  Dockerfile  docker-compose.yaml  .env.example  scripts/
   weight/                 weight GLiNER (tải riêng, không commit)
+
+tests/smoke_test.py     nghiệm thu qua HTTP, chỉ dùng thư viện chuẩn
+pyproject.toml          khai báo phụ thuộc DUY NHẤT, extras [ner] [dev]
 
 data/                   DỮ LIỆU VIẾT TAY — ground truth, không sinh lại được
   testcases.json          17 case hồi quy, có đáp án từng span
@@ -44,22 +53,23 @@ bench/                  BỘ ĐO
   scaling.py              đo thời gian theo quy mô input
 
 build/                  SINH RA — xoá thoải mái, chạy tools/ là có lại
-paths.py                đường dẫn chuẩn, tính từ gốc repo chứ không từ CWD
 ```
 
 ## Cài đặt
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt        # gồm torch + gliner cho nhánh hybrid
+pip install -e ".[ner,dev]"        # gồm torch + gliner cho nhánh hybrid
 ```
 
-Chỉ chạy nhánh luật thì `pip install -r deploy/requirements.txt` là đủ — nhẹ hơn
-~1GB vì không cần torch.
+Chỉ chạy nhánh luật thì `pip install -e .` là đủ — nhẹ hơn ~1GB vì không cần
+torch. Phụ thuộc khai báo ở `pyproject.toml`, không còn `requirements.txt`.
 
 ## Chạy bộ đo
 
-Mọi script chạy bằng `python -m`, từ **gốc repo**:
+`bench/` và `tools/` chạy bằng `python -m` từ **gốc repo** — chúng không phải
+gói cài đặt, nên thư mục hiện tại phải là gốc repo (mọi đường dẫn `data/`,
+`build/` tính theo đó). Riêng `vnaddress` thì import được từ mọi nơi.
 
 ```bash
 # 1. sinh dữ liệu đo (deterministic — cùng seed cho cùng file)
@@ -105,9 +115,9 @@ trọn 37/40. Nhóm "tỉnh 1 âm tiết viết thường" (`huế`) thì cả h
 
 ## Lưu ý
 
-- `deploy/src/extractor.py` nhận tham số `tagger`, nhưng đó là **đường chẩn
+- `src/vnaddress/extractor.py` nhận tham số `tagger`, nhưng đó là **đường chẩn
   đoán**: nó chỉ điền trường `ner` để hiển thị, không đổi `locations`. Nhánh
-  hybrid thật nằm ở `deploy/src/ner.py::extract_hybrid`.
+  hybrid thật nằm ở `src/vnaddress/ner.py::extract_hybrid`.
 - Bộ parse chạy `ParseMode.LEGACY` trước (địa chỉ trước 1/7/2025, còn cấp
   quận/huyện), fallback `FROM_2025`. Sau sáp nhập 7/2025 cấp quận đã bỏ.
 - `inferred_admin: true` là **suy luận** từ ngữ cảnh tài liệu, không phải trích

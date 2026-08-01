@@ -10,11 +10,11 @@ hiếm khi viết chuẩn như danh mục nhà nước.
 
 import argparse
 import json
+from pathlib import Path
 import re
 import unicodedata
 from collections import Counter
 
-import paths
 
 TYPES = ["Thành phố", "Thị trấn", "Thị xã", "Đặc khu", "Phường", "Xã",
          "Quận", "Huyện", "Tỉnh"]
@@ -59,8 +59,8 @@ STYLES = [
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("-i", "--input", default=paths.BENCHMARK_500)
-    ap.add_argument("-o", "--output", default=paths.BENCHMARK_MESSY)
+    ap.add_argument("-i", "--input", default="build/benchmark500.json")
+    ap.add_argument("-o", "--output", default="build/benchmark_messy.json")
     args = ap.parse_args()
 
     cases = json.load(open(args.input, encoding="utf-8"))
@@ -105,6 +105,7 @@ def main():
                 e["start_position"]:e["end_position"]]
             assert got == e["value"], (c["id"], got, e["value"])
 
+    Path(args.output).parent.mkdir(parents=True, exist_ok=True)
     json.dump(out, open(args.output, "w", encoding="utf-8"),
               ensure_ascii=False, indent=1)
 

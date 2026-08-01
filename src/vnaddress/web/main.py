@@ -1,6 +1,6 @@
 """Điểm vào của service: API + giao diện tự kiểm thử trên CÙNG một cổng.
 
-    uvicorn src.main:app --host 0.0.0.0 --port 8000
+    uvicorn vnaddress.web.main:app --host 0.0.0.0 --port 8000
 
     /            -> chuyển tới /ui
     /ui          -> giao diện tự kiểm thử
