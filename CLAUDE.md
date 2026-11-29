@@ -75,7 +75,7 @@ Sửa engine xong phải chạy lại và giữ nguyên các số này:
 
 | Lệnh | Kỳ vọng |
 |---|---|
-| `python -m pytest` | 49 pass |
+| `python -m pytest` | 55 pass |
 | `python -m bench.eval_testcases` | 17/17, P=R=F1=1.000 |
 | `python -m bench.report500` | 500/500, F1=1.0000 |
 | `python -m bench.report500 -f build/benchmark_messy.json` | 475/475, F1=1.0000 |

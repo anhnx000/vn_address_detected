@@ -10,6 +10,7 @@ import re
 from datetime import datetime
 
 from openpyxl import Workbook
+from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 
@@ -52,6 +53,21 @@ def sentence_around(chunk: str, start: int, end: int) -> str:
                  if i != -1] or [len(chunk)])
     text = chunk[left:start].strip() + "【" + chunk[start:end] + "】" + chunk[end:right]
     return text.replace("\n", " ").replace("**", "").replace("*", "").strip()
+
+
+def put(ws, row, column, value):
+    """Ghi dữ liệu vào ô. Chuỗi luôn là văn bản, KHÔNG BAO GIỜ là công thức.
+
+    Nội dung đến từ văn bản bên ngoài: để nguyên thì "=HYPERLINK(...)" thành
+    công thức chạy trên máy người mở file, còn ký tự điều khiển làm hỏng cả file.
+    """
+    if not isinstance(value, str):
+        return ws.cell(row=row, column=column, value=value)
+    c = ws.cell(row=row, column=column)
+    c.value = ILLEGAL_CHARACTERS_RE.sub("", value)
+    c.data_type = "s"
+    c.quotePrefix = True
+    return c
 
 
 def header(ws, headers, widths, row=1):
@@ -106,7 +122,7 @@ def build_workbook(chunks, locations):
             loc.get("longitude") or "",
         ]
         for i, v in enumerate(row, start=1):
-            c = ws.cell(row=r, column=i, value=v)
+            c = put(ws, r, i, v)
             c.border = BORDER
             c.alignment = Alignment(vertical="top", wrap_text=i in (1, 2, 12))
         fill = STATUS_FILL.get(loc["status"])
@@ -131,7 +147,7 @@ def build_workbook(chunks, locations):
         rr += 1
         for col, v in enumerate([ch.replace("\n", " ⏎ "), i, source_of(ch),
                                  len(ch), per.get(i, 0)], start=1):
-            c = src.cell(row=rr, column=col, value=v)
+            c = put(src, rr, col, v)
             c.border = BORDER
             c.alignment = Alignment(vertical="top", wrap_text=(col == 1))
             if col == 5 and v == 0:
