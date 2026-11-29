@@ -307,10 +307,10 @@ Phường Điện Biên (Quận Ba Đình, Hà Nội — trước sáp nhập)
   -> tách thành 4 phường mới: Ba Đình, Hoàn Kiếm, Ô Chợ Dừa, Văn Miếu - Quốc Tử Giám
 ```
 
-Với các đơn vị này, `convert_address()` **luôn trả về đúng một phương án mặc
-định** (`isDefaultNewWard=True` trong bảng ánh xạ) — đã kiểm chứng bằng thực
-nghiệm rằng nó **không** dùng thông tin đường/số nhà để chọn khác đi, dù ta
-có truyền street trong chuỗi địa chỉ hay không. Nên với 4,7% đơn vị này, kết
+Với các đơn vị này, service **luôn trả về phương án mặc định**
+(`isDefaultNewWard=True` trong bảng ánh xạ). Thư viện gốc có thể chọn theo tên
+đường, nhưng bằng cách gửi cả địa chỉ sang dịch vụ geocoding ArcGIS; service cố
+ý không làm vậy để chạy offline và không lộ địa chỉ ra ngoài. Nên với 4,7% đơn vị này, kết
 quả trả về **có thể sai** nếu địa chỉ thật nằm ở phần bị tách sang phường khác.
 
 Service tự phát hiện và gắn cờ trường hợp này: `new.ward_ambiguous = true`,

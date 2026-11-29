@@ -18,7 +18,7 @@ pyproject.toml                khai báo phụ thuộc DUY NHẤT, có extras [ne
 data/                         ground truth viết tay — không sinh lại được
 tools/                        bộ sinh dữ liệu -> build/
 bench/                        bộ đo; scoring.py là nơi DUY NHẤT định nghĩa "khớp"
-tests/smoke_test.py           nghiệm thu qua HTTP, chỉ dùng thư viện chuẩn
+tests/                        pytest; smoke_test.py nghiệm thu service đang chạy
 build/                        sinh ra, gitignored, xoá thoải mái
 ```
 
@@ -75,6 +75,7 @@ Sửa engine xong phải chạy lại và giữ nguyên các số này:
 
 | Lệnh | Kỳ vọng |
 |---|---|
+| `python -m pytest` | 49 pass |
 | `python -m bench.eval_testcases` | 17/17, P=R=F1=1.000 |
 | `python -m bench.report500` | 500/500, F1=1.0000 |
 | `python -m bench.report500 -f build/benchmark_messy.json` | 475/475, F1=1.0000 |
@@ -84,6 +85,10 @@ Sửa engine xong phải chạy lại và giữ nguyên các số này:
 `bench/ab_ner.py` cần GPU + weight; chỉ chạy khi đụng tới nhánh hybrid.
 
 ## Bẫy đã biết
+
+- Đừng đưa tên đường vào `vietnamadminunits.convert_address()`: gặp xã bị tách
+  nó gửi cả địa chỉ sang ArcGIS. Luôn đi qua `converter._convert_offline`.
+- Đừng gán đè `EA.find_subspans`; truyền `finder=` (API chạy đa luồng).
 
 - `extract_with_trace(tagger=...)` **không** bật nhánh hybrid — tham số đó chỉ
   điền trường chẩn đoán `ner` để hiển thị. Hybrid thật là `ner.extract_hybrid`.

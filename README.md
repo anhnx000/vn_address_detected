@@ -1,7 +1,28 @@
-# extract-address
+# vn_address_detected
 
-Trích xuất địa chỉ hành chính Việt Nam từ các chunk văn bản hỗn hợp Việt/Anh,
-trả về `{"locations": [{ward, district, province, value, ...}]}`.
+Tìm địa chỉ Việt Nam trong văn bản Việt/Anh và chuyển địa chỉ **cũ** (63 tỉnh,
+ba cấp) sang địa chỉ **mới** sau sáp nhập 1/7/2025 (34 tỉnh, hai cấp), để LLM và
+hệ RAG không trả lời bằng tên tỉnh, huyện, xã đã bị bỏ.
+
+```python
+from vnaddress.extractor import extract
+from vnaddress.converter import convert_one
+
+extract(["Trụ sở: phường Bến Nghé, Quận 1, TP.HCM."])["locations"][0]["value"]
+# 'phường Bến Nghé, Quận 1, TP.HCM'
+
+convert_one("xã Quảng Hưng, huyện Quảng Trạch, tỉnh Quảng Bình")["new"]["full_address"]
+# 'Xã Quảng Trạch, Tỉnh Quảng Trị'
+```
+
+- Mỗi địa chỉ trỏ về đúng vị trí ký tự trong văn bản gốc, kể cả văn bản NFD.
+- Chịu được không dấu, viết hoa/thường, viết tắt `P./Q./TP HCM`, hậu tố `Ward`.
+- Nhánh luật không cần GPU; nhánh hybrid thêm GLiNER cho địa chỉ không tiền tố.
+- Chạy offline: trích xuất và chuyển đổi không gọi dịch vụ ngoài.
+- Có API FastAPI, giao diện thử tại `/ui`, xuất Excel, Docker.
+
+Danh mục và bảng ánh xạ lấy từ
+[vietnamadminunits](https://github.com/tranngocminhhieu/vietnamadminunits).
 
 Repo có hai tầng, tách bạch:
 
@@ -30,7 +51,8 @@ deploy/                 ĐÓNG GÓI — có README riêng, đọc file đó đ�
   Dockerfile  docker-compose.yaml  .env.example  scripts/
   weight/                 weight GLiNER (tải riêng, không commit)
 
-tests/smoke_test.py     nghiệm thu qua HTTP, chỉ dùng thư viện chuẩn
+tests/                  pytest: engine, chuyển đổi, API
+  smoke_test.py           nghiệm thu service đang chạy, chỉ dùng thư viện chuẩn
 pyproject.toml          khai báo phụ thuộc DUY NHẤT, extras [ner] [dev]
 
 data/                   DỮ LIỆU VIẾT TAY — ground truth, không sinh lại được
@@ -65,6 +87,16 @@ pip install -e ".[ner,dev]"        # gồm torch + gliner cho nhánh hybrid
 Chỉ chạy nhánh luật thì `pip install -e .` là đủ — nhẹ hơn ~1GB vì không cần
 torch. Phụ thuộc khai báo ở `pyproject.toml`, không còn `requirements.txt`.
 
+## Chạy test
+
+```bash
+python -m pytest                                    # không cần GPU, không cần mạng
+python tests/smoke_test.py http://localhost:8000    # khi service đang lên
+```
+
+Test chuyển đổi chạy qua **toàn bộ** 10.035 xã/phường cũ (đều phải `converted`)
+và 3.321 xã/phường mới (đều phải `already_new`, đúng tên).
+
 ## Chạy bộ đo
 
 `bench/` và `tools/` chạy bằng `python -m` từ **gốc repo** — chúng không phải
@@ -96,6 +128,11 @@ Số đo hiện tại trên máy có RTX 5060:
 | 18 case biên | `bench.failcases` | 18/18 |
 | 120 case "khó" | `bench.ab_ner` | luật 30/120 trọn · hybrid **66/120** |
 
+**Đọc các con số này cho đúng:** bộ 500 và bộ messy sinh từ khuôn văn bản cùng
+danh mục mà engine dùng, và engine được chỉnh trên chính chúng. 100% ở đây nghĩa
+là *không hồi quy*, không phải độ chính xác trên văn bản thật. Repo chưa có bộ
+đo gán nhãn tay từ văn bản thật.
+
 Bộ "khó" là chỗ hai nhánh tách nhau: với địa chỉ viết không có tiền tố cấp
 (`Quảng Hưng, Quảng Trạch, Quảng Bình`) nhánh luật chỉ trọn 1/40, nhánh hybrid
 trọn 37/40. Nhóm "tỉnh 1 âm tiết viết thường" (`huế`) thì cả hai đều 0/40 —
@@ -112,6 +149,13 @@ trọn 37/40. Nhóm "tỉnh 1 âm tiết viết thường" (`huế`) thì cả h
 - `bench/ab_ner.py` cố ý dùng thang **nới lỏng** riêng (đếm theo cấp
   phường/quận/tỉnh bắt được, bỏ dấu bỏ hoa thường): khi so hai engine, nhận
   đúng địa chỉ quan trọng hơn ranh giới ký tự.
+
+## Giới hạn
+
+- 471/10.035 xã cũ (~4,7%) bị tách thành nhiều xã mới. Kết quả là phương án mặc
+  định, kèm `ward_ambiguous: true`; cần người kiểm nếu gần ranh giới.
+- Địa chỉ thiếu cấp huyện ở tỉnh đã bị bỏ (`xã Tân Lập, tỉnh Bình Phước`) chỉ
+  được chuyển khi đáp án là duy nhất, còn lại trả `province_only`.
 
 ## Lưu ý
 

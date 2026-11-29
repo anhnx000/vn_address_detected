@@ -358,6 +358,23 @@ def _en_to_vi(m) -> str:
     return f"{_EN_PREFIX[m.group(2).lower()]} {m.group(1).strip()}".strip()
 
 
+def _named_above_ward(flat: str, ward_key: str) -> bool:
+    """Tên này CHỈ được văn bản ghi ở cấp huyện/thành phố, không ở cấp xã.
+
+    "TT. Cang Long, H. Cang Long": tên đứng ở cả hai cấp, nên vẫn là cấp xã.
+    """
+    above = False
+    for part in re.split(r"[,\n]", flat):
+        part = part.strip()
+        m = GZ.PREFIX_RE.match(part)
+        if GZ.key(part[m.end():] if m else part) != ward_key:
+            continue
+        if m is None or m.lastgroup == "ward":
+            return False
+        above = True
+    return above
+
+
 def parse_admin(text: str):
     """AdminUnit + mode, hoặc (None, None).
 
@@ -374,6 +391,7 @@ def parse_admin(text: str):
     if rewritten != text:
         variants.append(rewritten)
 
+    flat_text = GZ.fold(text)
     results = []
     for src in variants:
         for mode in (ParseMode.LEGACY, ParseMode.FROM_2025):
@@ -409,17 +427,24 @@ def parse_admin(text: str):
         """
         if u.ward is None:
             return False
-        if surface_ward is None:
-            return True
         k = GZ.key(GZ._TYPE_WORD.sub("", GZ.fold(u.ward)))
+        if surface_ward is None:
+            # "thành phố Thủ Đức" ghi rõ cấp huyện: không được đọc thành
+            # "Phường Thủ Đức" chỉ vì danh mục 2025 có phường trùng tên.
+            return not _named_above_ward(flat_text, k)
         return (k == surface_ward or k in surface_ward
                 or surface_ward in k
                 or GZ._edit_within(k, surface_ward, 2))
 
     def score(item):
         _, u = item
-        # ưu tiên danh mục tra được tới cấp xã ĐÚNG TÊN, rồi tới cấp huyện
-        return (ward_trustworthy(u), u.district is not None)
+        # ưu tiên danh mục tra được tới cấp xã ĐÚNG TÊN, rồi tới cấp huyện.
+        # Trùng khít hơn chứa nhau: "Phường 1 Bảo Lộc" là phường mới, đừng
+        # để "Phường 1" của danh mục cũ thắng.
+        exact = (u.ward is not None and surface_ward is not None
+                 and GZ.key(GZ._TYPE_WORD.sub("", GZ.fold(u.ward)))
+                 == surface_ward)
+        return (ward_trustworthy(u), exact, u.district is not None)
 
     best = max(score(r) for r in results)
     # hoà điểm thì giữ LEGACY, vì phần lớn văn bản lưu trữ vẫn là địa chỉ cũ
@@ -462,10 +487,21 @@ def make_record(chunk_index: int, chunk: str, subs):
     # vì chuẩn hoá sai âm thầm là kiểu hỏng tệ nhất cho hệ thống tiêu thụ.
     ward_norm = unit.ward if resolved else None
     district_norm = (unit.district if resolved and unit.show_district else None)
-    if ward_norm and not _same_unit(ward_norm, ward):
+    if ward_norm and not (ward and _same_unit(ward_norm, ward)):
         ward_norm = None
     if district_norm and not _same_unit(district_norm, district):
         district_norm = None
+
+    # Mã và toạ độ phải đi theo tên: tên đã bị bác thì mã cũng bị bác, nếu
+    # không bên dùng sẽ ghép theo mã của một đơn vị không liên quan. Đơn vị bị
+    # bác ở cấp nào thì toạ độ (của cấp sâu nhất) cũng không còn nghĩa.
+    rejected = resolved and (
+        (unit.ward is not None and ward_norm is None)
+        or (unit.district is not None and unit.show_district
+            and district_norm is None))
+    district_rejected = (resolved and unit.show_district
+                         and unit.district is not None
+                         and district_norm is None)
 
     if ward:
         if ward_norm:
@@ -496,10 +532,11 @@ def make_record(chunk_index: int, chunk: str, subs):
         "district_norm": district_norm,
         "province_norm": unit.short_province if resolved else None,
         "province_code": unit.province_code if resolved else None,
-        "district_code": unit.district_code if resolved else None,
-        "ward_code": unit.ward_code if resolved else None,
-        "latitude": unit.latitude if resolved else None,
-        "longitude": unit.longitude if resolved else None,
+        "district_code": (unit.district_code
+                          if resolved and not district_rejected else None),
+        "ward_code": unit.ward_code if ward_norm else None,
+        "latitude": unit.latitude if resolved and not rejected else None,
+        "longitude": unit.longitude if resolved and not rejected else None,
         "inferred_admin": False,
         "street": None,
     }
@@ -688,13 +725,46 @@ class GlinerTagger:
 # ------------------------------------------------------------------ main
 
 
-def extract_with_trace(chunks, infer_context=False, tagger=None, sw=None):
-    """Trả về locations + kết quả trung gian từng bước (cho web demo)."""
+def nfc_with_offsets(text: str):
+    """(bản NFC, bảng vị trí NFC -> vị trí trong bản gốc).
+
+    Văn bản từ macOS và nhiều PDF lưu dấu thành ký tự riêng (NFD), làm mọi phép
+    so khớp hỏng. Bản NFC chỉ để tra cứu; kết quả trả về vẫn tính theo bản gốc.
+    Bảng là None khi văn bản vốn đã NFC (trường hợp phổ biến).
+    """
+    if unicodedata.is_normalized("NFC", text):
+        return text, None
+    out, offsets, i = [], [], 0
+    while i < len(text):
+        j = i + 1
+        while j < len(text) and (unicodedata.combining(text[j])
+                                 or not unicodedata.is_normalized(
+                                     "NFC", text[j - 1:j + 1])):
+            j += 1
+        piece = unicodedata.normalize("NFC", text[i:j])
+        out.append(piece)
+        offsets.extend([i] * len(piece))
+        i = j
+    offsets.append(len(text))
+    return "".join(out), offsets
+
+
+def extract_with_trace(chunks, infer_context=False, tagger=None, sw=None,
+                       finder=None):
+    """Trả về locations + kết quả trung gian từng bước (cho web demo).
+
+    `finder` thay cho `find_subspans` (nhánh hybrid dùng). Truyền qua tham số,
+    KHÔNG gán đè hàm của module: API phục vụ nhiều request cùng lúc.
+    """
     sw = sw or Stopwatch()
+    finder = finder or find_subspans
     all_subs, raw = [], []
+    originals = list(chunks)
+    folded = [nfc_with_offsets(c) for c in originals]
+    chunks = [c for c, _ in folded]
 
     with sw.stage("1. quét span"):
-        per_chunk = [find_subspans(c) for c in chunks]
+        per_chunk = [finder(c) for c in chunks]
     for ci, subs in enumerate(per_chunk):
         for s in subs:
             all_subs.append({"chunk_index": ci, "start": s.start, "end": s.end,
@@ -726,6 +796,21 @@ def extract_with_trace(chunks, infer_context=False, tagger=None, sw=None):
             locations = add_context_records(chunks, locations)
     locations.sort(key=lambda r: (r["chunk_index"], r["start_position"]))
 
+    # trả mọi vị trí về toạ độ của văn bản gốc
+    if any(table for _, table in folded):
+        for r in {id(r): r for r in [*raw, *locations]}.values():
+            ci = r["chunk_index"]
+            table = folded[ci][1]
+            if table is None:
+                continue
+            for pos in ("start_position", "end_position"):
+                r[pos] = table[r[pos]]
+            r["value"] = originals[ci][r["start_position"]:r["end_position"]]
+        for s in [*all_subs, *(ner or [])]:
+            table = folded[s["chunk_index"]][1]
+            if table is not None:
+                s["start"], s["end"] = table[s["start"]], table[s["end"]]
+
     return {
         "subspans": all_subs,
         "raw_records": raw,
@@ -735,8 +820,9 @@ def extract_with_trace(chunks, infer_context=False, tagger=None, sw=None):
     }
 
 
-def extract(chunks, infer_context=False, tagger=None):
-    return {"locations": extract_with_trace(chunks, infer_context, tagger)["locations"]}
+def extract(chunks, infer_context=False, tagger=None, finder=None):
+    return {"locations": extract_with_trace(
+        chunks, infer_context, tagger, finder=finder)["locations"]}
 
 
 def benchmark(chunks, infer_context=False, repeat=5, warmup=1):
@@ -782,7 +868,8 @@ def slim(locations):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("input", nargs="?", default="sample_input.json")
+    ap.add_argument("input", help="file JSON: {\"chunks_original\": [...]} "
+                                  "hoặc một mảng chuỗi")
     ap.add_argument("-o", "--output")
     ap.add_argument("--infer-context", action="store_true",
                     help="gán tên đường vào ngữ cảnh hành chính của tài liệu")

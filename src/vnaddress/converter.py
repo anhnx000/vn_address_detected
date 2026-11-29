@@ -15,12 +15,15 @@ from __future__ import annotations
 
 import json
 import pathlib
+import unicodedata
 from functools import lru_cache
 
 import vietnamadminunits
-from vietnamadminunits import ConvertMode, convert_address
+from vietnamadminunits import (ConvertMode, ParseMode, convert_address,
+                               parse_address)
 
 from . import extractor as EA
+from . import gazetteer as GZ
 
 
 @lru_cache(maxsize=1)
@@ -30,9 +33,8 @@ def _divided_old_keys() -> frozenset[str]:
     `converter_2025.json` (đi kèm gói `vietnamadminunits`) có bảng
     `DICT_PROVINCE_WARD_DIVIDED`: với các đơn vị này, việc gán về đúng phường
     mới phụ thuộc ranh giới đường/số nhà — dữ liệu mà API không nhận đủ.
-    `convert_address()` LUÔN trả về phương án mặc định (`isDefaultNewWard`),
-    bất kể có truyền street hay không (đã kiểm chứng bằng thực nghiệm), nên
-    kết quả có thể sai với 471/10.040 đơn vị cũ (~4,7%) rơi vào trường hợp
+    Ta LUÔN lấy phương án mặc định (`isDefaultNewWard`, xem `_convert_offline`),
+    nên kết quả có thể sai với 471/10.040 đơn vị cũ (~4,7%) rơi vào trường hợp
     này. Khoá ở đây là `{provinceKey}_{districtKey}_{wardKey}` của đơn vị CŨ,
     khớp định dạng cột *Key trong bảng `admin_units_legacy`.
     """
@@ -50,10 +52,75 @@ def _is_ward_ambiguous(u) -> bool:
     return key in _divided_old_keys()
 
 
-def _full(unit, keep_street: bool) -> str | None:
+@lru_cache(maxsize=1)
+def _current_province_keys() -> frozenset[str]:
+    GZ.build_indices()
+    return frozenset(e["province_key"] for es in GZ.PROV_IDX.values()
+                     for e in es if e["era"] == "from_2025")
+
+
+def _legacy_unit(text: str):
+    try:
+        return parse_address(text, mode=ParseMode.LEGACY, keep_street=True,
+                             level=3)
+    except Exception:
+        return None
+
+
+def _convert_offline(text: str):
+    """(đơn vị mới, tên đường). KHÔNG BAO GIỜ gọi mạng.
+
+    `convert_address()` nhận được tên đường ở một xã bị tách thì gửi cả địa chỉ
+    sang dịch vụ geocoding ArcGIS: vừa lộ địa chỉ của người dùng ra ngoài, vừa
+    hỏng khi chạy offline. Nên bóc tên đường ra trước, chỉ đưa vào bảng ánh xạ
+    phần đơn vị hành chính.
+    """
+    old = _legacy_unit(text)
+    if old is None or not old.province:
+        # không có tỉnh thì bảng ánh xạ cũng không tra được gì
+        return None, None
+    admin = ", ".join(p for p in (old.ward, old.district, old.province) if p)
+    new = convert_address(admin, mode=ConvertMode.CONVERT_2025)
+    return new, old.street
+
+
+def _without_district(text: str):
+    """Địa chỉ 'xã X, <tỉnh cũ>' thiếu cấp huyện.
+
+    Trả về (đơn vị mới, True) nếu mọi xã X của tỉnh cũ đó đều về CÙNG một đơn
+    vị mới; (None, True) nếu tỉnh đã bị bỏ nhưng không xác định được; và
+    (None, False) nếu tỉnh ghi trong văn bản vẫn còn tồn tại.
+    """
+    old = _legacy_unit(text)
+    if old is None or not old.province:
+        return None, False
+    pk = GZ.key(old.short_province or "")
+    if pk in _current_province_keys():
+        return None, False
+    found = {}
+    for part in text.split(",")[:-1]:
+        flat = GZ.fold(part.strip())
+        m = GZ.PREFIX_RE.match(flat)
+        if not m or m.lastgroup != "ward":
+            continue
+        for e in GZ.lookup("ward", flat[m.end():]):
+            if e["era"] != "legacy" or e["province_key"] != pk or not e["ward"]:
+                continue
+            u = convert_address(f"{e['ward']}, {e['district']}, "
+                                f"{e['province']}",
+                                mode=ConvertMode.CONVERT_2025)
+            found[u.ward_code, u.province_code] = u
+    if len(found) == 1:
+        u = next(iter(found.values()))
+        if u.ward:
+            return u, True
+    return None, True
+
+
+def _full(unit, street: str | None) -> str | None:
     parts = []
-    if keep_street and getattr(unit, "street", None):
-        parts.append(unit.street)
+    if street:
+        parts.append(street)
     if unit.ward:
         parts.append(unit.ward)
     if unit.province:
@@ -63,7 +130,7 @@ def _full(unit, keep_street: bool) -> str | None:
 
 def convert_one(address: str, keep_street: bool = True) -> dict:
     """Chuyển một địa chỉ. Luôn trả về dict, không ném lỗi ra ngoài."""
-    text = (address or "").strip()
+    text = unicodedata.normalize("NFC", address or "").strip()
     if not text:
         return {"status": "failed", "note": "Chuỗi rỗng.", "new": None}
 
@@ -76,7 +143,11 @@ def convert_one(address: str, keep_street: bool = True) -> dict:
     # Đầu vào vốn đã theo đơn vị sau sáp nhập thì KHÔNG đưa qua bảng ánh xạ:
     # bảng chỉ có chiều cũ -> mới, đưa địa chỉ mới vào nó trả ward = None và
     # trông như thất bại. Dùng thẳng kết quả tra danh mục mới.
-    if era == "from_2025" and unit_old.ward:
+    guessed, abolished = (_without_district(text)
+                          if era == "from_2025" and unit_old.ward
+                          else (None, False))
+    if era == "from_2025" and unit_old.ward and not abolished:
+        street = unit_old.street if keep_street else None
         new = {
             "ward": unit_old.ward, "province": unit_old.province,
             "short_ward": unit_old.short_ward,
@@ -84,18 +155,27 @@ def convert_one(address: str, keep_street: bool = True) -> dict:
             "ward_code": unit_old.ward_code,
             "province_code": unit_old.province_code,
             "latitude": unit_old.latitude, "longitude": unit_old.longitude,
-            "street": unit_old.street if keep_street else None,
+            "street": street,
         }
-        new["full_address"] = _full(unit_old, keep_street)
+        new["full_address"] = _full(unit_old, street)
         return {"status": "already_new", "old_admin_era": era, "new": new,
                 "note": "Đầu vào đã theo đơn vị sau sáp nhập; kết quả là bản "
                         "chuẩn hoá, không phải chuyển đổi."}
 
     try:
-        u = convert_address(text, mode=ConvertMode.CONVERT_2025)
+        u, street = _convert_offline(text)
+        if guessed is not None:
+            u = guessed
+        if abolished:
+            era = "legacy"      # văn bản ghi tên tỉnh đã bị bỏ
     except Exception as e:
         return {"status": "failed", "old_admin_era": era, "new": None,
                 "note": f"{type(e).__name__}: {e}"}
+
+    if u is None:
+        return {"status": "failed", "old_admin_era": era, "new": None,
+                "note": "Không tra được trong bảng ánh xạ 2025."}
+    street = street if keep_street else None
 
     ambiguous = _is_ward_ambiguous(u)
     new = {
@@ -103,10 +183,10 @@ def convert_one(address: str, keep_street: bool = True) -> dict:
         "short_ward": u.short_ward, "short_province": u.short_province,
         "ward_code": u.ward_code, "province_code": u.province_code,
         "latitude": u.latitude, "longitude": u.longitude,
-        "street": u.street if keep_street else None,
+        "street": street,
         "ward_ambiguous": ambiguous,
     }
-    new["full_address"] = _full(u, keep_street)
+    new["full_address"] = _full(u, street)
 
     if u.ward and u.province:
         status, note = "converted", None

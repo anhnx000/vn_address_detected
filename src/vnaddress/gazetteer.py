@@ -115,6 +115,9 @@ def build_indices():
         _add(WARD_IDX, e, r["wardShort"])
         _add(PROV_IDX, e, r["provinceShort"])
 
+    # "TP HCM" / "TPHCM": viết tắt phổ biến nhất, danh mục không có
+    PROV_IDX.setdefault("hcm", []).extend(PROV_IDX.get("hochiminh", []))
+
     return WARD_IDX, DIST_IDX, PROV_IDX
 
 
@@ -257,7 +260,8 @@ def links(entries, level: str, anchors) -> list:
                 continue
             for a in a_entries:
                 same_prov = e["province_key"] == a["province_key"]
-                same_dist = (e["district_key"] and
+                # phải cùng tỉnh: "Châu Thành" là tên huyện ở nhiều tỉnh
+                same_dist = (same_prov and e["district_key"] and
                              e["district_key"] == a["district_key"])
                 if (level, a_level) in (("ward", "district"),
                                         ("district", "ward")):

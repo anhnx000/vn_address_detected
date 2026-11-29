@@ -88,31 +88,6 @@ def _candidates_in(frag: str, offset: int):
     return out
 
 
-def _linked(entries, level, anchors):
-    """Ứng viên có ghép được với một đơn vị đã nhận ở gần không."""
-    for a_level, a_entries in anchors:
-        if a_level == level:
-            continue
-        for e in entries:
-            for a in a_entries:
-                if level == "ward" and a_level == "district":
-                    if e["district_key"] and e["district_key"] == a["district_key"]:
-                        return True
-                elif level == "ward" and a_level == "province":
-                    if e["province_key"] == a["province_key"]:
-                        return True
-                elif level == "district" and a_level == "province":
-                    if e["province_key"] == a["province_key"]:
-                        return True
-                elif level == "district" and a_level == "ward":
-                    if e["district_key"] and e["district_key"] == a["district_key"]:
-                        return True
-                elif level == "province":
-                    if e["province_key"] == a["province_key"]:
-                        return True
-    return False
-
-
 def ner_subspans(text: str, tagger, existing):
     """SubSpan bổ sung từ model, đã qua lọc danh mục + lọc phả hệ."""
     ents = tagger.spans([text])[0]
@@ -152,7 +127,7 @@ def ner_subspans(text: str, tagger, existing):
                          for o in out
                          if abs(o.end - st) <= LINK_WINDOW
                          or abs(st - o.end) <= LINK_WINDOW]
-                if not _linked(entries, level, near):
+                if not GZ.links(entries, level, near):
                     continue
                 out.append(EA.SubSpan(st, en, level, frag))
                 taken.add((st, en))
@@ -169,10 +144,9 @@ def ner_subspans(text: str, tagger, existing):
 def extract_hybrid(chunks, infer_context=False, tagger=None):
     """Như extractor.extract nhưng bổ sung ứng viên từ model."""
     tagger = tagger or get_tagger()
-    original = EA.find_subspans
 
-    def patched(text):
-        subs = original(text)
+    def hybrid_finder(text):
+        subs = EA.find_subspans(text)
         subs.extend(ner_subspans(text, tagger, subs))
         subs.sort(key=lambda s: (s.start, -(s.end - s.start)))
         # bỏ span lồng nhau sau khi trộn hai nguồn
@@ -186,8 +160,5 @@ def extract_hybrid(chunks, infer_context=False, tagger=None):
             kept.append(s)
         return kept
 
-    EA.find_subspans = patched
-    try:
-        return EA.extract(chunks, infer_context=infer_context)
-    finally:
-        EA.find_subspans = original
+    return EA.extract(chunks, infer_context=infer_context,
+                      finder=hybrid_finder)

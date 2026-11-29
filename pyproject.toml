@@ -29,6 +29,7 @@ ner = [
 # Chạy bench/ và tools/.
 dev = [
     "pytest>=8.0",
+    "httpx>=0.27",          # fastapi.testclient
 ]
 
 [project.scripts]

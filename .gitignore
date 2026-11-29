@@ -21,3 +21,5 @@ deploy/weight/*
 *.xlsx
 
 .gradio/
+
+*.egg-info/
