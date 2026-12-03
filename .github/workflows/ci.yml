@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: pip install -e ".[dev]"
+      - run: python -m pytest -q
+      - run: python -m bench.eval_testcases
+
+  docker:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -f deploy/Dockerfile -t vn-address:ci .
+      - run: docker run -d --name app -p 8000:8000 vn-address:ci
+      - name: Chờ service lên
+        run: timeout 60 sh -c 'until curl -sf localhost:8000/health; do sleep 2; done'
+      - run: python3 tests/smoke_test.py http://localhost:8000
+      - if: failure()
+        run: docker logs app
